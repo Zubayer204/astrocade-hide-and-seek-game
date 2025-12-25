@@ -2,6 +2,7 @@
 <html>
 
 <head>
+    <meta charset="UTF-8">
     <title>Village Hide-and-Seek</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,45 +19,47 @@
 <body>
     <script src="lib.js"></script>
 
-    <canvas id="gameCanvas"></canvas>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
 
-    <div class="ui-overlay">
-        <!-- Top UI Bar -->
-        <div id="topUIBar">
-            <div id="timerDisplay">10</div>
-            <div id="detectionMeterContainer">
-                <div id="detectionLabel">Detection</div>
-                <div id="detectionMeterOuter">
-                    <div id="detectionMeterInner"></div>
+        <div class="ui-overlay">
+            <!-- Top UI Bar -->
+            <div id="topUIBar">
+                <div id="timerDisplay">10</div>
+                <div id="detectionMeterContainer">
+                    <div id="detectionLabel">Detection</div>
+                    <div id="detectionMeterOuter">
+                        <div id="detectionMeterInner"></div>
+                    </div>
                 </div>
             </div>
+
+            <!-- State Indicator -->
+            <div id="stateIndicator">
+                <span id="stateIcon">🚶</span>
+                <span id="stateText">Walking</span>
+            </div>
+
+            <!-- Hide Button (Mobile) -->
+            <div id="hideButton" class="ui-button">
+                <div class="hide-icon">👁️</div>
+                <div>HIDE</div>
+            </div>
+
+            <!-- Pause Button (Mobile) -->
+            <div id="pauseButton" class="ui-button">⏸️</div>
+
+            <!-- Hide Prompt -->
+            <div id="hidePrompt">Press E to Hide</div>
         </div>
 
-        <!-- State Indicator -->
-        <div id="stateIndicator">
-            <span id="stateIcon">🚶</span>
-            <span id="stateText">Walking</span>
-        </div>
-
-        <!-- Hide Button (Mobile) -->
-        <div id="hideButton" class="ui-button">
-            <div class="hide-icon">👁️</div>
-            <div>HIDE</div>
-        </div>
-
-        <!-- Pause Button (Mobile) -->
-        <div id="pauseButton" class="ui-button">⏸️</div>
-
-        <!-- Hide Prompt -->
-        <div id="hidePrompt">Press E to Hide</div>
-    </div>
-
-    <!-- Game Over Screen -->
-    <div id="gameOverScreen">
-        <div id="gameOverContent">
-            <h1 id="gameOverText">You Win!</h1>
-            <p id="gameOverSubtext">You survived!</p>
-            <button id="restartButton" class="ui-button">Play Again</button>
+        <!-- Game Over Screen -->
+        <div id="gameOverScreen">
+            <div id="gameOverContent">
+                <h1 id="gameOverText">You Win!</h1>
+                <p id="gameOverSubtext">You survived!</p>
+                <button id="restartButton" class="ui-button">Play Again</button>
+            </div>
         </div>
     </div>
 
