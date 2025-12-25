@@ -18,6 +18,9 @@
 
     // Helper to send gesture event to parent
     function sendGesture(gestureData) {
+        // Don't send messages to ourselves if running locally
+        if (window.parent === window) return;
+
         window.parent.postMessage({
             type: 'GAME_GESTURE_EVENT',
             gesture: gestureData

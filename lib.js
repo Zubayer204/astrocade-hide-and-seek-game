@@ -1159,6 +1159,7 @@
         };
         const _lib = {
             log: (text) => {
+                console.log('[Game Log]', text);
                 const message = {
                     type: 'LOG',
                     payload: text
@@ -1712,7 +1713,11 @@
                         break;
                     }
                     default:
-                        _lib.log(`[lib.ts] Unknown message type: ${message}`);
+                        // Use console.warn instead of _lib.log to avoid infinite message loops
+                        // when window.parent === window (local execution)
+                        if (message.type !== 'LOG' && message.type !== 'GAME_GESTURE_EVENT') {
+                             console.warn(`[lib.ts] Unknown message type: ${message.type}`, message);
+                        }
                 }
                 // If message processing succeeded, prepare success ack
                 if (message.messageId) {

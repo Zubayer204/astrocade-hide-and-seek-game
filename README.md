@@ -4,14 +4,20 @@ This is a local version of the Village Hide-and-Seek game.
 
 ## Changes Made to Fix Local Execution and Memory Leaks
 
-1.  **Memory Leak Fix**:
+1.  **Memory Leak & CPU Spike Fix (Critical)**:
+    *   **Infinite Message Loop**: Fixed a critical bug where `lib.js` would receive its own messages (when running locally where `window.parent === window`), log an "Unknown message type" error via `postMessage`, which would be received again as a new message, creating an infinite loop. This was causing rapid memory consumption and high CPU usage.
+    *   **Gesture Tracking**: Prevented `gesture_tracking.js` from broadcasting events via `postMessage` when running locally, reducing unnecessary processing.
+    *   **Error Reporting**: Prevented `error_handlers.js` from broadcasting errors when running locally.
+
+2.  **Resource Cleanup**:
     *   The game loop now properly stores the `requestAnimationFrame` ID.
     *   A `cleanup()` function was added to `game.js` to cancel any running animation frames and remove all event listeners (keyboard, touch, mouse) before starting a new run.
     *   Event listener callbacks were converted from anonymous functions to named functions (stored in a `handlers` object) to allow proper removal.
 
-2.  **Local Execution Fix**:
+3.  **Local Execution Fix**:
     *   `index.html` was modified to automatically call `window.run('play')` when the page loads, instead of waiting for a message from a parent window (which doesn't exist locally).
     *   `game.js` already contained a fallback to initialize `gameConfig` if it wasn't provided by the environment, which is now utilized.
+    *   Updated `lib.js` to print logs to the browser console for easier debugging.
 
 ## How to Run
 

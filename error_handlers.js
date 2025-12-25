@@ -18,6 +18,9 @@ document.addEventListener('dragstart', function (e) {
         // Call original console.error
         originalConsoleError.apply(console, args);
 
+        // Don't report to parent if local
+        if (window.parent === window) return;
+
         // Report to parent
         window.parent.postMessage({
             type: 'GAME_ERROR',
