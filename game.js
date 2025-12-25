@@ -413,8 +413,9 @@ function initializeGame() {
 
 // ===== INPUT HANDLING =====
 
-function setupDesktopControls() {
-    window.addEventListener('keydown', (e) => {
+// Event Handlers
+const handlers = {
+    keyDown: (e) => {
         if (currentMode !== 'play' || gamePhase === 'won' || gamePhase === 'lost') return;
 
         keys[e.key.toLowerCase()] = true;
@@ -428,29 +429,20 @@ function setupDesktopControls() {
         if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) {
             e.preventDefault();
         }
-    });
-
-    window.addEventListener('keyup', (e) => {
+    },
+    keyUp: (e) => {
         keys[e.key.toLowerCase()] = false;
-    });
-
-    window.addEventListener('blur', () => {
+    },
+    blur: () => {
         keys = {};
-    });
-}
-
-function setupMobileControls() {
-    uiElements.hideButton.style.display = 'none';
-    uiElements.pauseButton.style.display = 'flex';
-
-    uiElements.hideButton.addEventListener('touchstart', (e) => {
+    },
+    hideBtnTouch: (e) => {
         e.preventDefault();
         if (gamePhase === 'playing') {
             toggleHiding();
         }
-    });
-
-    canvas.addEventListener('touchstart', (e) => {
+    },
+    canvasTouchStart: (e) => {
         e.preventDefault();
 
         for (let i = 0; i < e.changedTouches.length; i++) {
@@ -471,9 +463,8 @@ function setupMobileControls() {
 
             touches[touch.identifier] = {x, y};
         }
-    });
-
-    canvas.addEventListener('touchmove', (e) => {
+    },
+    canvasTouchMove: (e) => {
         e.preventDefault();
 
         for (let i = 0; i < e.changedTouches.length; i++) {
@@ -501,9 +492,8 @@ function setupMobileControls() {
 
             touches[touch.identifier] = {x, y};
         }
-    });
-
-    canvas.addEventListener('touchend', (e) => {
+    },
+    canvasTouchEnd: (e) => {
         e.preventDefault();
 
         for (let i = 0; i < e.changedTouches.length; i++) {
@@ -516,11 +506,8 @@ function setupMobileControls() {
 
             delete touches[touch.identifier];
         }
-    });
-}
-
-function setupEditControls() {
-    canvas.addEventListener('mousedown', (e) => {
+    },
+    editMouseDown: (e) => {
         if (currentMode !== 'edit') return;
 
         const rect = canvas.getBoundingClientRect();
@@ -548,9 +535,8 @@ function setupEditControls() {
         selectedObject = null;
         isDragging = false;
         lib.editMenu.close();
-    });
-
-    canvas.addEventListener('mousemove', (e) => {
+    },
+    editMouseMove: (e) => {
         if (currentMode !== 'edit' || !isDragging || !selectedObject) return;
 
         const rect = canvas.getBoundingClientRect();
@@ -566,11 +552,58 @@ function setupEditControls() {
         // Keep in bounds
         selectedObject.x = clamp(selectedObject.x, selectedObject.width / 2, WORLD_WIDTH - selectedObject.width / 2);
         selectedObject.y = clamp(selectedObject.y, selectedObject.height / 2, WORLD_HEIGHT - selectedObject.height / 2);
-    });
-
-    canvas.addEventListener('mouseup', () => {
+    },
+    editMouseUp: () => {
         isDragging = false;
-    });
+    }
+};
+
+function cleanup() {
+    // Cancel animation frame
+    if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+    }
+
+    // Remove all listeners
+    window.removeEventListener('keydown', handlers.keyDown);
+    window.removeEventListener('keyup', handlers.keyUp);
+    window.removeEventListener('blur', handlers.blur);
+    
+    if (uiElements.hideButton) {
+        uiElements.hideButton.removeEventListener('touchstart', handlers.hideBtnTouch);
+    }
+    
+    if (canvas) {
+        canvas.removeEventListener('touchstart', handlers.canvasTouchStart);
+        canvas.removeEventListener('touchmove', handlers.canvasTouchMove);
+        canvas.removeEventListener('touchend', handlers.canvasTouchEnd);
+        canvas.removeEventListener('mousedown', handlers.editMouseDown);
+        canvas.removeEventListener('mousemove', handlers.editMouseMove);
+        canvas.removeEventListener('mouseup', handlers.editMouseUp);
+    }
+}
+
+function setupDesktopControls() {
+    window.addEventListener('keydown', handlers.keyDown);
+    window.addEventListener('keyup', handlers.keyUp);
+    window.addEventListener('blur', handlers.blur);
+}
+
+function setupMobileControls() {
+    uiElements.hideButton.style.display = 'none';
+    uiElements.pauseButton.style.display = 'flex';
+
+    uiElements.hideButton.addEventListener('touchstart', handlers.hideBtnTouch);
+    canvas.addEventListener('touchstart', handlers.canvasTouchStart);
+    canvas.addEventListener('touchmove', handlers.canvasTouchMove);
+    canvas.addEventListener('touchend', handlers.canvasTouchEnd);
+}
+
+function setupEditControls() {
+    canvas.addEventListener('mousedown', handlers.editMouseDown);
+    canvas.addEventListener('mousemove', handlers.editMouseMove);
+    canvas.addEventListener('mouseup', handlers.editMouseUp);
 }
 
 function showEditMenu(spot) {
@@ -1058,12 +1091,15 @@ function gameLoop() {
     update(deltaTime);
     render();
 
-    requestAnimationFrame(gameLoop);
+    animationFrame = requestAnimationFrame(gameLoop);
 }
 
 // ===== MAIN RUN FUNCTION =====
 
 async function run(mode) {
+    // Stop any existing game loop and remove listeners
+    cleanup();
+
     lib.log('run() called. Mode: ' + mode);
     currentMode = mode;
 

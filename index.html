@@ -64,12 +64,15 @@
 
 
     <script>
-        // Astrocade ready signal
-        console.log('[iframe] Checking for run function:', typeof window.run);
-        console.log('[iframe] Window properties:', Object.keys(window).filter(k => !k.startsWith('__') && !['location', 'history', 'navigator', 'document'].includes(k)).slice(0, 20));
-        console.log('[iframe] Sending IFRAME_READY signal');
-        window.parent.postMessage({type: 'IFRAME_READY'}, '*');
-        console.log('[iframe] IFRAME_READY signal sent');
+        // Start the game locally
+        window.addEventListener('load', () => {
+            console.log('Page loaded, starting game...');
+            if (typeof window.run === 'function') {
+                window.run('play').catch(e => console.error('Error starting game:', e));
+            } else {
+                console.error('run function not found!');
+            }
+        });
     </script>
 </body>
 
