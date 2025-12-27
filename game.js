@@ -343,7 +343,7 @@ function initializeGameConfig() {
             seekerSpeed: 1.0,
             seekerVisionRange: 500,
             seekerVisionAngle: 60,
-            detectionSpeed: 1.0,
+            detectionSpeed: 3.0,
             hideTime: 10,
             survivalTime: 60,
             hidingSpotCount: 7,
