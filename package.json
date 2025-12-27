@@ -1,0 +1,14 @@
+{
+  "name": "astrocade_hns",
+  "private": true,
+  "scripts": {
+    "dev": "http-server . -o -c-1"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "http-server": "^14.1.1"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
