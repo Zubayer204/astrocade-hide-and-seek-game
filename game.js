@@ -408,7 +408,7 @@ function initializeGame() {
     updateHideButton();
 
     // Play background music
-    playSound('background_music', true);
+    // playSound('background_music', true);
 }
 
 // ===== INPUT HANDLING =====
